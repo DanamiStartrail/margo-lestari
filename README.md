@@ -12,7 +12,7 @@ Proyek ini dikembangkan sebagai bagian dari **Tugas Besar Mata Kuliah Kapita Sel
 
 ---
 
-## 📍 Latar Belakang & Target SDGs Desa
+## 📍 Latar Belakang & Target SDGs
 
 Desa Margo Lestari, Kecamatan Jati Agung, Kabupaten Lampung Selatan, berada di wilayah dataran rendah yang berpotensi mengalami genangan atau banjir ketika curah hujan tinggi. Informasi cuaca yang ringkas, berkala, dan mudah dijangkau diharapkan dapat membantu warga mengantisipasi kondisi tersebut, terutama dalam aktivitas pertanian dan kegiatan sehari-hari.
 

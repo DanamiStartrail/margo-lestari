@@ -1,8 +1,8 @@
 FROM node:20-alpine
 WORKDIR /app
-COPY package*.json ./
-RUN npm install
+RUN corepack enable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
 COPY . .
-ENV PORT=7860
-EXPOSE 7860
-CMD ["npm", "start"]
+EXPOSE 3000
+CMD ["pnpm", "start"]

@@ -1,0 +1,5 @@
+allowBuilds:
+  '@whiskeysockets/baileys': false
+  esbuild: false
+  onnxruntime-node: false
+  protobufjs: false

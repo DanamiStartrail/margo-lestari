@@ -1,4 +1,7 @@
-import makeWASocket, { DisconnectReason } from '@whiskeysockets/baileys';
+import makeWASocket, {
+  DisconnectReason,
+  fetchLatestBaileysVersion,
+} from '@whiskeysockets/baileys';
 import qrcode from 'qrcode-terminal';
 import pino from 'pino';
 import { Boom } from '@hapi/boom';
@@ -21,10 +24,15 @@ async function initializeWhatsAppClient(onReady?: () => void): Promise<void> {
     const { state, saveCreds, ping } = await useMongoAuthState(ENV.MONGODB_URI);
     mongoPing = ping;
 
+    const { version, isLatest } = await fetchLatestBaileysVersion();
+    console.log(`[WhatsApp] Menggunakan versi WA Web v${version.join('.')} (latest: ${isLatest})`);
+
     sock = makeWASocket({
+      version,
       auth: state,
       logger: pino({ level: 'silent' }),
       printQRInTerminal: false,
+      browser: ['Margo Lestari Bot', 'Chrome', '120.0.0'],
     });
 
     sock.ev.on('creds.update', () => {
@@ -42,11 +50,12 @@ async function initializeWhatsAppClient(onReady?: () => void): Promise<void> {
       }
 
       if (connection === 'close') {
-        const shouldReconnect =
-          (lastDisconnect?.error as Boom)?.output?.statusCode !== DisconnectReason.loggedOut;
+        const statusCode = (lastDisconnect?.error as Boom)?.output?.statusCode;
+        const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
 
         isConnected = false;
-        writeSystemLog('WARN', 'Koneksi WhatsApp terputus. Mencoba menghubungkan ulang...');
+        console.warn(`[WhatsApp] Koneksi terputus (status: ${statusCode ?? 'unknown'}). Reconnect: ${shouldReconnect}`);
+        writeSystemLog('WARN', `Koneksi WhatsApp terputus (status: ${statusCode ?? 'unknown'}).`);
 
         if (shouldReconnect) scheduleReconnect(onReady);
       } else if (connection === 'open') {
@@ -55,7 +64,6 @@ async function initializeWhatsAppClient(onReady?: () => void): Promise<void> {
         console.log('[WhatsApp] Perangkat berhasil terhubung via MongoDB Session!');
         writeSystemLog('INFO', 'Koneksi WhatsApp berhasil tersambung.');
 
-        // Jalankan penarikan cuaca pertama kali tepat setelah koneksi siap
         if (!isInitialRunDone && onReady) {
           isInitialRunDone = true;
           onReady();

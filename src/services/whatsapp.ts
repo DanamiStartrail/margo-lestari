@@ -15,6 +15,7 @@ let isConnected = false;
 let isInitialRunDone = false;
 let initPromise: Promise<void> | null = null;
 let reconnectTimer: NodeJS.Timeout | undefined;
+let stableTimer: NodeJS.Timeout | undefined;
 let reconnectAttempt = 0;
 let mongoPing: (() => Promise<boolean>) | undefined;
 
@@ -50,19 +51,43 @@ async function initializeWhatsAppClient(onReady?: () => void): Promise<void> {
       }
 
       if (connection === 'close') {
+        if (stableTimer) {
+          clearTimeout(stableTimer);
+          stableTimer = undefined;
+        }
+
         const statusCode = (lastDisconnect?.error as Boom)?.output?.statusCode;
-        const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
+        const isLoggedOut = statusCode === DisconnectReason.loggedOut;
+        const isReplaced = statusCode === DisconnectReason.connectionReplaced;
+        const shouldReconnect = !isLoggedOut && !isReplaced;
 
         isConnected = false;
-        console.warn(`[WhatsApp] Koneksi terputus (status: ${statusCode ?? 'unknown'}). Reconnect: ${shouldReconnect}`);
-        writeSystemLog('WARN', `Koneksi WhatsApp terputus (status: ${statusCode ?? 'unknown'}).`);
+        console.warn(
+          `[WhatsApp] Koneksi terputus (status: ${statusCode ?? 'unknown'}). Reconnect: ${shouldReconnect}`,
+        );
+        writeSystemLog(
+          'WARN',
+          `Koneksi WhatsApp terputus (status: ${statusCode ?? 'unknown'}). Reconnect: ${shouldReconnect}`,
+        );
 
-        if (shouldReconnect) scheduleReconnect(onReady);
+        if (isReplaced) {
+          console.error(
+            '[WhatsApp] Konflik sesi (440): Sesi sedang dipakai oleh server/instance lain (mis. Render). Proses reconnect dihentikan.',
+          );
+          return;
+        }
+
+        if (shouldReconnect) {
+          scheduleReconnect(onReady);
+        }
       } else if (connection === 'open') {
         isConnected = true;
-        reconnectAttempt = 0;
         console.log('[WhatsApp] Perangkat berhasil terhubung via MongoDB Session!');
         writeSystemLog('INFO', 'Koneksi WhatsApp berhasil tersambung.');
+
+        stableTimer = setTimeout(() => {
+          reconnectAttempt = 0;
+        }, 10_000);
 
         if (!isInitialRunDone && onReady) {
           isInitialRunDone = true;
@@ -86,8 +111,8 @@ export function initWhatsAppClient(onReady?: () => void): Promise<void> {
 
 function scheduleReconnect(onReady?: () => void): void {
   if (reconnectTimer) return;
-  const delay = Math.min(60_000, 1_000 * 2 ** reconnectAttempt) +
-    Math.floor(Math.random() * 500);
+  const delay =
+    Math.min(60_000, 1_000 * 2 ** reconnectAttempt) + Math.floor(Math.random() * 500);
   reconnectAttempt++;
   reconnectTimer = setTimeout(() => {
     reconnectTimer = undefined;

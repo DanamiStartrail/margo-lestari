@@ -265,3 +265,17 @@ Render biasanya menyediakan nilai `PORT` secara otomatis. Aplikasi menggunakan n
 ## 📄 Lisensi
 
 Proyek ini dikembangkan untuk kebutuhan akademik **Tugas Besar Kapita Selekta Informatika FTI Teknik Informatika ITERA**.
+
+## 🦗 Tautan Seluruh Luaran & Berkas Proyek
+
+| Kategori | Tautan |
+| :--- | :--- |
+| Repositori Produk & Pengumpulan (GitHub) | https://github.com/DanamiStartrail/margo-lestari |
+| Server Backend Live (Render) | https://margo-lestari-backend.onrender.com |
+| Video Demonstrasi / Kegiatan (YouTube) | https://youtu.be/R8wO0itS-vA?is=4UHuh_f5-K8UIuw6 |
+| Laporan Akhir (1_Laporan Akhir — Google Docs) | https://docs.google.com/document/d/1AUdZoGhbYy5VmiBy-059rzqecRm2PR4Hc6dRn23BtTU/edit?usp=sharing |
+| Berkas Serah Terima (BAST), Izin Mitra & User Guide | https://drive.google.com/drive/folders/1IWQIRaUAMGlbpN9CMGS-trsUKG4Mvev2?usp=drive_link |
+| Video & Foto Kegiatan Lapangan | https://drive.google.com/drive/folders/1B3JXJXv3wj1ych4hKOojrclaMPBEs_ia?usp=drive_link |
+| Folder Drive Luaran Proyek | https://drive.google.com/drive/folders/155Ep2OMkKWwemu0SzlmPZbSrTTE3D2Fw?usp=drive_link |
+
+---
